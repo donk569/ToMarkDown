@@ -27,6 +27,7 @@ try:
     HAS_MD = True
 except ImportError:
     HAS_MD = False
+    MD = None
 
 HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -319,10 +320,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 def main():
+    global HAS_MD, MD
+
     print(f"\n  [ToMarkDown] 文档转 Markdown 可视化工具")
     print(f"  地址: http://localhost:{PORT}")
     print(f"  输出文件夹: {OUTPUT_DIR}")
-    print(f"  MarkItDown: {'已安装' if HAS_MD else '未安装'}")
+
+    if not HAS_MD:
+        print(f"  MarkItDown 未安装，正在自动安装...")
+        import subprocess as _sp
+        try:
+            _sp.check_call([sys.executable, "-m", "pip", "install", "markitdown[all]", "-q"])
+            from markitdown import MarkItDown as _MD
+            MD = _MD()
+            HAS_MD = True
+            print(f"  MarkItDown: 安装成功!")
+        except Exception as _e:
+            print(f"  MarkItDown: 安装失败 ({_e})")
+            print(f"  请手动运行: pip install markitdown[all]")
+    else:
+        print(f"  MarkItDown: 已安装")
+
     print(f"\n  浏览器将自动打开。关闭此窗口即停止服务。")
     print(f"  转换完成后会自动打开文件。\n")
 
