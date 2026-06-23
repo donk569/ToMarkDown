@@ -11,9 +11,10 @@ build/
 venv/
 .venv/
 
-# IDE
+# IDE / Editor
 .vscode/
 .idea/
+.obsidian/
 
 # Output (keep folder, ignore contents)
 output/*
